@@ -1,0 +1,36 @@
+# Local runs:  cp .env.example .env  (edit it)  &&  docker compose up --build
+#
+# - The drawings folder from LOCAL_ROOT in .env is mounted read-only at /data/drawings.
+# - A Google service-account key goes in ./secrets/gdrive-sa.json (mounted read-only).
+# - The port is published on 127.0.0.1 only; use a tunnel or a proxy with HTTPS to expose it.
+services:
+  cadbridge:
+    build:
+      context: .
+      # target: libredwg   # uncomment to include LibreDWG for DWG files
+    image: cadbridge:latest
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      CACHE_DIR: /var/cache/cadbridge
+      # Paths inside the container (only set when the matching value exists in .env):
+      LOCAL_ROOT: ${LOCAL_ROOT:+/data/drawings}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${GOOGLE_SERVICE_ACCOUNT_JSON:+/run/secrets/cadbridge/gdrive-sa.json}
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    volumes:
+      - ${LOCAL_ROOT:-./drawings}:/data/drawings:ro
+      - ./secrets:/run/secrets/cadbridge:ro
+      - cadbridge-cache:/var/cache/cadbridge
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  cadbridge-cache:

@@ -1,0 +1,33 @@
+# Standalone multi-user stack; configure .env from .env.multiuser.example first.
+# Start: docker compose -f docker-compose.oauth.yml up --build
+# Use ONE replica; put your HTTPS proxy in front of the localhost port.
+services:
+  cadbridge:
+    build:
+      context: .
+      target: default  # change to libredwg and set DWG_CONVERTER=libredwg for DWG
+    image: cadbridge:oauth
+    env_file: .env
+    environment:
+      AUTH_MODE: oauth
+      MCP_STATELESS: "true"
+      HOST: 0.0.0.0
+      PORT: "8000"
+      CONNECTIONS_DIR: /var/lib/cadbridge/connections
+      CACHE_DIR: /var/cache/cadbridge
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    volumes:
+      - cadbridge-connections:/var/lib/cadbridge
+      - cadbridge-user-cache:/var/cache/cadbridge
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  cadbridge-connections:
+  cadbridge-user-cache:

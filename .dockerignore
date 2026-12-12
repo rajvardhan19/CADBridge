@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+secrets/
+drawings/
+.venv/
+.git/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+scripts/
+docker/

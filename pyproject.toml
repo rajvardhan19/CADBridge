@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cadbridge"
+version = "1.0.0"
+description = "Read-only remote MCP server that lets Claude read AutoCAD drawings (DWG/DXF) stored in OneDrive, SharePoint, Google Drive or a local folder."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "mcp>=2.3,<3",
+    "ezdxf>=1.4,<2",
+    "matplotlib>=3.8",
+    "httpx>=0.28,<1",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.4,<3",
+    "pyjwt[crypto]>=2.8,<3",
+    "cryptography>=43",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "anyio>=4",
+]
+
+[project.scripts]
+cadbridge = "cadbridge.server:main"
+cadbridge-connect = "cadbridge.connect:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cadbridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning:matplotlib.*",
+]

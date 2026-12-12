@@ -1,0 +1,24 @@
+# Secrets and local config
+.env
+secrets/*
+!secrets/.gitkeep
+*.pem
+*-sa.json
+
+# Local data
+drawings/*
+!drawings/.gitkeep
+vendor/*
+!vendor/.gitkeep
+.cache/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
